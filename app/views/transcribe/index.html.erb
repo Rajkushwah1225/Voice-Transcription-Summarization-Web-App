@@ -1,0 +1,14 @@
+<h1>Voice Transcription</h1>
+
+<div data-controller="voice">
+  <button data-action="click->voice#start" id="start-btn">Start Listening</button>
+  <button data-action="click->voice#stop" id="stop-btn" disabled>Stop Listening</button>
+
+  <h3>Live transcription:</h3>
+  <div id="live" data-voice-target="live" style="white-space: pre-wrap; border: 1px solid #ddd; padding: 10px; min-height: 80px;"></div>
+
+  <h3>Final transcription:</h3>
+  <div id="final" data-voice-target="final" style="white-space: pre-wrap; border: 1px solid #ddd; padding: 10px; min-height: 80px;"></div>
+
+  <div id="summary" data-voice-target="summary" style="margin-top: 1rem;"></div>
+</div>

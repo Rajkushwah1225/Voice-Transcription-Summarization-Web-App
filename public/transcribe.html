@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voice Transcriber</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    #live { padding:10px; border:1px solid #ccc; min-height:50px; margin-bottom:10px; }
+    #final { padding:10px; border:1px solid #4CAF50; min-height:50px; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+<h1>Voice Transcription App</h1>
+
+<button id="startBtn">Start Listening</button>
+<button id="stopBtn" disabled>Stop Listening</button>
+
+<h3>Live Transcription</h3>
+<div id="live"></div>
+
+<h3>Final Transcription</h3>
+<div id="final"></div>
+
+<h3>Summary</h3>
+<div id="summary"></div>
+
+<script>
+let recognition;
+let finalTranscript = "";
+
+document.getElementById("startBtn").onclick = function () {
+  recognition = new webkitSpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        finalTranscript += event.results[i][0].transcript + " ";
+      } else {
+        interim += event.results[i][0].transcript;
+      }
+    }
+
+    document.getElementById("live").innerText = interim;
+    document.getElementById("final").innerText = finalTranscript;
+  };
+
+  recognition.start();
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("stopBtn").disabled = false;
+};
+
+document.getElementById("stopBtn").onclick = function () {
+  recognition.stop();
+
+  document.getElementById("startBtn").disabled = false;
+  document.getElementById("stopBtn").disabled = true;
+
+  // Send final transcript to Rails backend
+  fetch("/transcriptions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: finalTranscript })
+  })
+  .then(res => res.json())
+  .then(data => {
+    fetch(`/summary/${data.id}`)
+      .then(r => r.json())
+      .then(summaryData => {
+        document.getElementById("summary").innerText = summaryData.summary;
+      });
+  });
+};
+</script>
+
+</body>
+</html>
