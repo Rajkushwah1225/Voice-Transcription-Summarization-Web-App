@@ -61,7 +61,7 @@ gem "stimulus-rails", "~> 1.3"
 
 gem "http", "~> 5.3"
 
-gem "dotenv-rails", "~> 3.1", groups: [:development, :test]
+gem "dotenv-rails", "~> 3.2", groups: [:development, :test]
 
 gem "rspec-rails", "~> 8.0"
 
